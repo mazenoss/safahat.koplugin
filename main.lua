@@ -639,7 +639,7 @@ function Safahat:doDownload(book, link)
     local filename = safe_title .. "." .. ext
     local path = dir .. filename
 
-    local msg = InfoMessage:new{ text = _("Downloading…") }
+    local msg = InfoMessage:new{ text = _("جاري التنزيل...") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local ok, err = httpDownload(link.url, path)
@@ -647,7 +647,7 @@ function Safahat:doDownload(book, link)
 
     if not ok then
         os.remove(path)
-        UIManager:show(InfoMessage:new{ text = T(_("Download failed:\n%1"), err) })
+        UIManager:show(InfoMessage:new{ text = T(_("فشل التنزيل:\n%1"), err) })
         return
     end
 
@@ -657,9 +657,9 @@ function Safahat:doDownload(book, link)
     end
 
     UIManager:show(ConfirmBox:new{
-        text = T(_("Downloaded:\n%1\n\nOpen it now?"), path),
-        ok_text = _("Open"),
-        cancel_text = _("Later"),
+        text = T(_("تم التنزيل:\n%1\n\nهل تريد فتح الكتاب الآن؟"), path),
+        ok_text = _("فتح"),
+        cancel_text = _("لاحقا"),
         ok_callback = function()
             self:openDownloadedFile(path)
         end,
@@ -668,7 +668,7 @@ end
 
 function Safahat:confirmDownload(detail)
     UIManager:show(ConfirmBox:new{
-        text = T(_("Download \"%1\" as EPUB?"), detail.title),
+        text = T(_("تنزيل \"%1\" كـ EPUB?"), detail.title),
         ok_text = _("Download"),
         ok_callback = function()
             self:doDownload({ title = detail.title }, { url = detail.epub_url, format = "epub" })
@@ -723,7 +723,7 @@ function Safahat:presentBookDetail(detail)
             buttons_table = {
                 {
                     {
-                        text = _("Download EPUB"),
+                        text = _("تنزيل EPUB"),
                         callback = safe(function()
                             self:confirmDownload(detail)
                         end),
@@ -755,7 +755,7 @@ function Safahat:presentBookDetailFallback(detail)
     local buttons = {
         {
             {
-                text = _("Download EPUB"),
+                text = _("تنزيل EPUB"),
                 callback = safe(function()
                     UIManager:close(dialog)
                     self:confirmDownload(detail)
@@ -764,7 +764,7 @@ function Safahat:presentBookDetailFallback(detail)
         },
         {
             {
-                text = _("‹ Back"),
+                text = _("‹ عودة"),
                 callback = function() UIManager:close(dialog) end,
             },
         },
@@ -778,14 +778,14 @@ function Safahat:presentBookDetailFallback(detail)
 end
 
 function Safahat:showBookDetail(book)
-    local msg = InfoMessage:new{ text = _("Loading book page…") }
+    local msg = InfoMessage:new{ text = _("تحميل معلومات الكتاب...") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local html, err = httpGet(book.url)
     UIManager:close(msg)
 
     if not html then
-        UIManager:show(InfoMessage:new{ text = T(_("Could not load book page:\n%1"), err) })
+        UIManager:show(InfoMessage:new{ text = T(_("لم يتم التحميل:\n%1"), err) })
         return
     end
     dumpDebugHtml("book_" .. tostring(book.id), html)
@@ -808,14 +808,14 @@ end
 -- ---------------------------------------------------------------------
 
 function Safahat:browseCategories()
-    local msg = InfoMessage:new{ text = _("Loading…") }
+    local msg = InfoMessage:new{ text = _("تحميل...") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local html, err = httpGet(BASE_URL .. CATALOG_PATH)
     UIManager:close(msg)
 
     if not html then
-        UIManager:show(InfoMessage:new{ text = T(_("Could not load page:\n%1"), err) })
+        UIManager:show(InfoMessage:new{ text = T(_("لم يتم التحميل:\n%1"), err) })
         return
     end
     dumpDebugHtml("categories_" .. tostring(os.time()), html)
@@ -831,7 +831,7 @@ function Safahat:browseCategories()
     local item_table = {}
     local menu
     table.insert(item_table, {
-        text = _("‹ Back"),
+        text = _("‹ عودة"),
         callback = function() UIManager:close(menu) end,
     })
     for _, cat in ipairs(cats) do
@@ -876,7 +876,7 @@ function Safahat:renderBookListPage(html, title)
     local item_table = {}
     local menu
     table.insert(item_table, {
-        text = _("‹ Back"),
+        text = _("‹ عودة"),
         callback = function() UIManager:close(menu) end,
     })
     for _, book in ipairs(books) do
@@ -889,7 +889,7 @@ function Safahat:renderBookListPage(html, title)
     end
     if next_url then
         table.insert(item_table, {
-            text = _("Next page »"),
+            text = _("الصفحة التالية »"),
             callback = safe(function()
                 self:browse(next_url)
             end),
@@ -909,14 +909,14 @@ function Safahat:renderBookListPage(html, title)
 end
 
 function Safahat:browse(url)
-    local msg = InfoMessage:new{ text = _("Loading…") }
+    local msg = InfoMessage:new{ text = _("تجميل…") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local html, err = httpGet(url)
     UIManager:close(msg)
 
     if not html then
-        UIManager:show(InfoMessage:new{ text = T(_("Could not load page:\n%1"), err) })
+        UIManager:show(InfoMessage:new{ text = T(_("لم يتم التحميل:\n%1"), err) })
         return
     end
     dumpDebugHtml("catalog_" .. tostring(os.time()), html)
@@ -931,14 +931,14 @@ end
 -- category page (parseBookList); if the response looks different,
 -- check debug/search_*.txt.
 function Safahat:doSearch(keyword)
-    local msg = InfoMessage:new{ text = _("Searching…") }
+    local msg = InfoMessage:new{ text = _("جاري البحث…") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local html, err = httpPost(BASE_URL .. "/layout/search/", { keyword = keyword })
     UIManager:close(msg)
 
     if not html then
-        UIManager:show(InfoMessage:new{ text = T(_("Search failed:\n%1"), err) })
+        UIManager:show(InfoMessage:new{ text = T(_("فشل البحث:\n%1"), err) })
         return
     end
     dumpDebugHtml("search_" .. tostring(os.time()), html)
@@ -954,11 +954,11 @@ function Safahat:promptSearch()
         buttons = {
             {
                 {
-                    text = _("‹ Back"),
+                    text = _("‹ عودة"),
                     callback = function() UIManager:close(dialog) end,
                 },
                 {
-                    text = _("Search"),
+                    text = _("بحث"),
                     is_enter_default = true,
                     callback = safe(function()
                         local q = dialog:getInputText()
@@ -983,11 +983,11 @@ function Safahat:promptDownloadDir()
         buttons = {
             {
                 {
-                    text = _("‹ Back"),
+                    text = _("‹ عودة"),
                     callback = function() UIManager:close(dialog) end,
                 },
                 {
-                    text = _("Save"),
+                    text = _("حفظ"),
                     is_enter_default = true,
                     callback = function()
                         local new_dir = dialog:getInputText()
@@ -1011,11 +1011,11 @@ end
 function Safahat:openHome()
     local dialog
     dialog = ButtonDialog:new{
-        title = _("Safahat Library (صفحات)"),
+        title = _("مكتبة صفحات من هنداوي"),
         buttons = {
             {
                 {
-                    text = _("Browse catalog"),
+                    text = _("تصفح المكتبة"),
                     callback = safe(function()
                         self:browseCategories()
                     end),
@@ -1023,7 +1023,7 @@ function Safahat:openHome()
             },
             {
                 {
-                    text = _("Search"),
+                    text = _("بحث"),
                     callback = safe(function()
                         self:promptSearch()
                     end),
@@ -1031,7 +1031,7 @@ function Safahat:openHome()
             },
             {
                 {
-                    text = _("Download folder…"),
+                    text = _("حدد مجلد الحفظ…"),
                     callback = function()
                         self:promptDownloadDir()
                     end,
@@ -1039,7 +1039,7 @@ function Safahat:openHome()
             },
             {
                 {
-                    text = _("‹ Back"),
+                    text = _("‹ عودة"),
                     callback = function() UIManager:close(dialog) end,
                 },
             },
