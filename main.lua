@@ -909,7 +909,7 @@ function Safahat:renderBookListPage(html, title)
 end
 
 function Safahat:browse(url)
-    local msg = InfoMessage:new{ text = _("تجميل…") }
+    local msg = InfoMessage:new{ text = _("تحميل…") }
     UIManager:show(msg)
     UIManager:forceRePaint()
     local html, err = httpGet(url)
